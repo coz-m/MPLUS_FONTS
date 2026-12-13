@@ -6,7 +6,7 @@ help:
 	@echo "###"
 	@echo
 	@echo "  make build:         Builds all fonts and places them in the fonts/ directory"
-	@echo "  make build_<name>:  Builds a single family: MPLUS1 MPLUS2 MPLUS3 MPLUSU MPLUS1Code MPLUSCodeLatin MPLUS1CodeLIG MPLUSCodeLIGLatin"
+	@echo "  make build_<name>:  Builds a single family: MPLUS1 MPLUS2 MPLUS3 MPLUSU MPLUS1Code MPLUSCodeLatin MPLUS1CodeLIG MPLUSCodeLIGLatin MPLUSF"
 	@echo "  make check_MPLUS3:  Prints the Kanji merge plan for MPLUS3 (builds nothing)"
 	@echo
 
@@ -147,7 +147,7 @@ clean:
 	find . -depth -type d -name "instances" -exec rm -rf {} +
 
 # Builds everything. merge_MPLUS3 and merge_LIG must run after merge (merge deletes fonts/).
-build: venv clean prep instancer merge merge_MPLUS3 merge_LIG compile
+build: venv clean prep instancer merge merge_MPLUS3 merge_LIG compile build_MPLUSF
 
 #############################################################
 ################## Build a single family ####################
@@ -175,3 +175,8 @@ build_MPLUS1CodeLIG: venv prep_MPLUScodeLIG prep_MPLUS1 prep_MPLUSKanji instance
 
 # MPLUSCodeLIGLatin: Latin-only LIG (width 50 and 60)
 build_MPLUSCodeLIGLatin: venv prep_MPLUScodeLIG merge_MPLUSCodeLIGLatin compile_MPLUSCodeLIGLatin
+
+# M PLUS F Latin: built with fontmake (sources/scripts/build_mplusf.py); output: fonts/MPLUSF/variable
+build_MPLUSF: venv
+	. venv/bin/activate; python3 sources/scripts/build_mplusf.py --rules-last --out fonts/MPLUSF/variable;
+	. venv/bin/activate; python3 sources/scripts/build_mplusf_static.py;

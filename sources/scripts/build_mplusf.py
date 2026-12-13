@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Build M PLUS F Latin variable font for Google Fonts (fontmake + small fixes).
+
+Usage (inside the venv, from the repository folder):
+    python3 sources/scripts/build_mplusf.py            # output to build_test/
+    python3 sources/scripts/build_mplusf.py --out fonts/MPLUSF/variable
+
+Steps:
+ 1. fontmake builds master UFOs + designspace from the .glyphs file.
+ 2. The Morph axis is reversed in the designspace (F1 = user value 0 = default, F2 = 60), because the Glyphs file
+    keeps F2 at the low end for its bracket layers. The .glyphs file itself is not changed.
+ 3. fontmake builds the variable font from the changed designspace.
+ 4. name table / license URL, STAT axis values, gasp + prep (unhinted-font settings), canonical file name.
+"""
+import argparse, glob, os, shutil, subprocess, sys, tempfile
+
+from fontTools.designspaceLib import DesignSpaceDocument
+
+FAMILY = "M PLUS F Latin"
+PS_PREFIX = "MPLUSFLatin"
+DEFAULT_STYLE = "Medium"          # the default master (wght 500)
+FINAL_NAME = "MPLUSFLatin[MORF,wght].ttf"
+AXIS = "Morph"                    # axis name in the designspace (tag MORF)
+
+
+def flip_axis(ds, axis_name=AXIS):
+    """Reverse one axis of a DesignSpaceDocument: design values x -> (lo+hi) - x, user default -> user minimum."""
+    axis = next(a for a in ds.axes if a.name == axis_name)
+    values = [s.designLocation[axis_name] for s in ds.sources if axis_name in s.designLocation]
+    lo, hi = min(values), max(values)
+    total = lo + hi
+
+    def f(x):
+        return total - x
+
+    for src in ds.sources:
+        loc = dict(src.designLocation)
+        if axis_name in loc:
+            loc[axis_name] = f(loc[axis_name])
+            src.designLocation = loc
+    for inst in ds.instances:
+        loc = dict(inst.designLocation)
+        if axis_name in loc:
+            loc[axis_name] = f(loc[axis_name])
+            inst.designLocation = loc
+        uloc = dict(inst.userLocation) if inst.userLocation else {}
+        if axis_name in uloc:
+            uloc[axis_name] = (axis.minimum + axis.maximum) - uloc[axis_name]
+            inst.userLocation = uloc
+    for rule in ds.rules:
+        for cs in rule.conditionSets:
+            for cond in cs:
+                if cond["name"] == axis_name:
+                    mn, mx = cond.get("minimum"), cond.get("maximum")
+                    new_min = f(mx) if mx is not None else None
+                    new_max = f(mn) if mn is not None else None
+                    cond["minimum"], cond["maximum"] = new_min, new_max
+    axis.default = axis.minimum
+    return ds
+
+
+def add_gasp_prep(font):
+    """Unhinted-font settings that Google Fonts expects (same as gftools fix-nonhinting):
+    gasp: all four flags on for every size; prep: smart dropout control."""
+    from fontTools.ttLib import newTable
+    from fontTools.ttLib.tables import ttProgram
+    gasp = newTable("gasp")
+    gasp.version = 1
+    gasp.gaspRange = {0xFFFF: 0x000F}
+    font["gasp"] = gasp
+    prep = newTable("prep")
+    prep.program = ttProgram.Program()
+    prep.program.fromBytecode(bytes([0xB8, 0x01, 0xFF, 0x85, 0xB0, 0x04, 0x8D]))   # PUSHW 0x01FF SCANCTRL, PUSHB 4 SCANTYPE
+    font["prep"] = prep
+
+
+def rename_feature_tag(font, old="rvrn", new="rclt"):
+    """Rename a GSUB feature (used by FeatureVariations) and keep the feature list sorted and all indices valid."""
+    gsub = font["GSUB"].table
+    fl = gsub.FeatureList.FeatureRecord
+    n = 0
+    for r in fl:
+        if r.FeatureTag == old:
+            r.FeatureTag = new
+            n += 1
+    order = sorted(range(len(fl)), key=lambda i: (fl[i].FeatureTag, i))
+    remap = {o: k for k, o in enumerate(order)}
+    gsub.FeatureList.FeatureRecord = [fl[i] for i in order]
+
+    def fix(ls):
+        if ls is None:
+            return
+        ls.FeatureIndex = sorted(remap[i] for i in ls.FeatureIndex)
+        ls.FeatureCount = len(ls.FeatureIndex)
+        if ls.ReqFeatureIndex != 0xFFFF:
+            ls.ReqFeatureIndex = remap[ls.ReqFeatureIndex]
+    for sr in gsub.ScriptList.ScriptRecord:
+        fix(sr.Script.DefaultLangSys)
+        for lr in sr.Script.LangSysRecord:
+            fix(lr.LangSys)
+    fv = getattr(gsub, "FeatureVariations", None)
+    if fv is not None:
+        for rec in fv.FeatureVariationRecord:
+            for sub in rec.FeatureTableSubstitution.SubstitutionRecord:
+                sub.FeatureIndex = remap[sub.FeatureIndex]
+    return n
+
+
+def run(cmd):
+    print(">>", " ".join(cmd))
+    subprocess.run(cmd, check=True)
+
+
+def main():
+    from fontTools.ttLib import TTFont
+    from fontTools.otlLib.builder import buildStatTable
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--src", default="sources/MPLUSF/MPLUS-F.glyphs")
+    ap.add_argument("--out", default="build_test")
+    ap.add_argument("--rules-last", action="store_true",
+                    help="apply the axis-dependent glyph substitutions after ccmp: rename the GSUB feature rvrn to rclt")
+    ap.add_argument("--dotted-circle", action="store_true",
+                    help="add a dotted circle glyph (U+25CC) with fontmake's DottedCircleFilter")
+    args = ap.parse_args()
+
+    tmp = tempfile.mkdtemp(prefix="mplusf_")
+    master_dir = os.path.join(tmp, "master_ufo")
+    run(["fontmake", "-g", args.src, "-o", "ufo", "--master-dir", master_dir])
+    dsfiles = glob.glob(os.path.join(master_dir, "*.designspace"))
+    if len(dsfiles) != 1:
+        sys.exit("expected one designspace in %s, found %s" % (master_dir, dsfiles))
+    ds = DesignSpaceDocument.fromfile(dsfiles[0])
+    flip_axis(ds)
+    flipped = os.path.join(master_dir, "flipped.designspace")
+    ds.write(flipped)
+
+    outdir = os.path.join(tmp, "out")
+    cmd = ["fontmake", "-m", flipped, "-o", "variable", "--output-dir", outdir,
+           "--flatten-components", "--filter", "DecomposeTransformedComponentsFilter"]
+    if args.dotted_circle:
+        cmd += ["--filter", "DottedCircleFilter(pre=True)"]
+    run(cmd)
+    built = glob.glob(os.path.join(outdir, "*.ttf"))
+    if len(built) != 1:
+        sys.exit("expected exactly one ttf in %s, found %s" % (outdir, built))
+    path = built[0]
+
+    font = TTFont(path)
+
+    # ---- name table
+    name = font["name"]
+
+    def setn(i, text):
+        for plat, enc, lang in ((3, 1, 0x409), (1, 0, 0)):
+            name.setName(text, i, plat, enc, lang)
+    setn(1, "%s %s" % (FAMILY, DEFAULT_STYLE))
+    setn(2, "Regular")
+    setn(4, "%s %s" % (FAMILY, DEFAULT_STYLE))
+    setn(6, "%s-%s" % (PS_PREFIX, DEFAULT_STYLE))
+    setn(16, FAMILY)
+    setn(17, DEFAULT_STYLE)
+    for rec in name.names:
+        if rec.nameID in (13, 14):
+            rec.string = rec.toUnicode().replace("https://scripts.sil.org/OFL", "https://openfontlicense.org")
+
+    # ---- STAT
+    if "STAT" in font:
+        del font["STAT"]
+    weights = [("Thin", 100), ("ExtraLight", 200), ("Light", 300), ("Regular", 400), ("Medium", 500),
+               ("SemiBold", 600), ("Bold", 700), ("ExtraBold", 800), ("Black", 900)]
+    wvals = []
+    for n, v in weights:
+        d = {"name": n, "value": v}
+        if v == 400:
+            d["flags"] = 2            # elidable
+            d["linkedValue"] = 700
+        wvals.append(d)
+    axes = [
+        {"tag": "wght", "name": "Weight", "ordering": 0, "values": wvals},
+        {"tag": "MORF", "name": "Morph", "ordering": 1, "values": [{"name": "Default", "value": 0, "flags": 2}]},
+    ]
+    buildStatTable(font, axes, elidedFallbackName="Regular")
+
+    # ---- gasp / prep
+    add_gasp_prep(font)
+    if args.rules_last:
+        print("renamed %d rvrn feature(s) to rclt" % rename_feature_tag(font))
+    font.save(path)
+
+    os.makedirs(args.out, exist_ok=True)
+    final = os.path.join(args.out, FINAL_NAME)
+    shutil.move(path, final)
+    shutil.rmtree(tmp, ignore_errors=True)
+    print("done:", final)
+
+
+if __name__ == "__main__":
+    main()
