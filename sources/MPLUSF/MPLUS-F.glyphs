@@ -19,6 +19,8 @@ pqrstuvwxyz{|}~
 +=¬±÷−≠×≈<>≤≥",
 "Baª
 
+Ǵǵ
+
 Tí Ví Wí Yí Fí fí íl íb íh ík ít Tî Vî Wî Yî 
 Fî fî îl îb îh îk ît Tï Vï Wï Yï Fï fï ïl ïb 
 ïh ïk ït Tì Vì Wì Yì Fì fì ìl ìb ìh ìk ìt Tī Vī 
@@ -60,7 +62,11 @@ Wǥ fǥ ǥl ǥg ǥj
 
 
 ",
-zj
+"a &
+a &
+
+
+"
 );
 axes = (
 {
@@ -7253,6 +7259,93 @@ width = 728;
 metricLeft = "=O";
 metricRight = "=H*.8";
 unicode = 71;
+},
+{
+glyphname = Gacute;
+kernLeft = O;
+kernRight = G;
+lastChange = "2026-12-14 02:18:27 +0000";
+layers = (
+{
+layerId = m01;
+shapes = (
+{
+ref = G;
+},
+{
+pos = (348,230);
+ref = acutecomb;
+}
+);
+width = 810;
+},
+{
+layerId = m002;
+shapes = (
+{
+ref = G;
+},
+{
+pos = (317,230);
+ref = acutecomb;
+}
+);
+width = 804;
+},
+{
+layerId = m003;
+shapes = (
+{
+ref = G;
+},
+{
+pos = (301,230);
+ref = acutecomb;
+}
+);
+width = 798;
+},
+{
+layerId = m004;
+shapes = (
+{
+ref = G;
+},
+{
+pos = (281,230);
+ref = acutecomb;
+}
+);
+width = 675;
+},
+{
+layerId = m005;
+shapes = (
+{
+ref = G;
+},
+{
+pos = (266,230);
+ref = acutecomb;
+}
+);
+width = 701;
+},
+{
+layerId = m006;
+shapes = (
+{
+ref = G;
+},
+{
+pos = (266,230);
+ref = acutecomb;
+}
+);
+width = 728;
+}
+);
+unicode = 500;
 },
 {
 glyphname = Gbreve;
@@ -31971,6 +32064,93 @@ width = 637;
 metricLeft = "=o";
 metricRight = "=|h";
 unicode = 103;
+},
+{
+glyphname = gacute;
+kernLeft = o;
+kernRight = u;
+lastChange = "2026-12-14 02:18:47 +0000";
+layers = (
+{
+layerId = m01;
+shapes = (
+{
+ref = g;
+},
+{
+pos = (264,10);
+ref = acutecomb;
+}
+);
+width = 681;
+},
+{
+layerId = m002;
+shapes = (
+{
+ref = g;
+},
+{
+pos = (237,10);
+ref = acutecomb;
+}
+);
+width = 683;
+},
+{
+layerId = m003;
+shapes = (
+{
+ref = g;
+},
+{
+pos = (225,10);
+ref = acutecomb;
+}
+);
+width = 685;
+},
+{
+layerId = m004;
+shapes = (
+{
+ref = g;
+},
+{
+pos = (212,10);
+ref = acutecomb;
+}
+);
+width = 578;
+},
+{
+layerId = m005;
+shapes = (
+{
+ref = g;
+},
+{
+pos = (199,10);
+ref = acutecomb;
+}
+);
+width = 607;
+},
+{
+layerId = m006;
+shapes = (
+{
+ref = g;
+},
+{
+pos = (201,10);
+ref = acutecomb;
+}
+);
+width = 637;
+}
+);
+unicode = 501;
 },
 {
 glyphname = gbreve;
