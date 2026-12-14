@@ -59,6 +59,26 @@ def flip_axis(ds, axis_name=AXIS):
     return ds
 
 
+def add_swap_rules(ds, axis_name=AXIS, suffix=".f1"):
+    """For every glyph pair "X" / "X.f1" in the masters, add a designspace rule that swaps X -> X.f1 in the F1 half of the
+    Morph axis (call AFTER flip_axis: F1 = the low end). X.f1 holds the F1 design in all masters, X the F2 design."""
+    from fontTools.designspaceLib import RuleDescriptor
+    from fontTools.ufoLib import UFOReader
+    names = set(UFOReader(ds.sources[0].path).getGlyphSet().keys())
+    pairs = sorted((n[:-len(suffix)], n) for n in names if n.endswith(suffix) and n[:-len(suffix)] in names)
+    if not pairs:
+        return 0
+    axis = next(a for a in ds.axes if a.name == axis_name)
+    values = [s.designLocation[axis_name] for s in ds.sources if axis_name in s.designLocation]
+    lo, hi = min(values), max(values)
+    rule = RuleDescriptor(name="morph_f1_swap")
+    rule.conditionSets = [[dict(name=axis_name, minimum=lo, maximum=(lo + hi) / 2.0)]]
+    rule.subs = pairs
+    ds.addRule(rule)
+    print("swap rule (F1 half of %s): %d glyphs, e.g. %s" % (axis_name, len(pairs), ", ".join("%s->%s" % p for p in pairs[:4])))
+    return len(pairs)
+
+
 def add_gasp_prep(font):
     """Unhinted-font settings that Google Fonts expects (same as gftools fix-nonhinting):
     gasp: all four flags on for every size; prep: smart dropout control."""
@@ -132,6 +152,7 @@ def main():
         sys.exit("expected one designspace in %s, found %s" % (master_dir, dsfiles))
     ds = DesignSpaceDocument.fromfile(dsfiles[0])
     flip_axis(ds)
+    add_swap_rules(ds)
     flipped = os.path.join(master_dir, "flipped.designspace")
     ds.write(flipped)
 
