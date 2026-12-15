@@ -90,6 +90,16 @@ All fonts are in [`fonts/`](../../fonts) (`otf/`, `ttf/`, `variable/`, `webfonts
 3. Select **M PLUS 1 Code LIG** (Japanese) or **M PLUS Code LIG Latin** (Latin) in your code editor.
 4. Enable font ligatures to enjoy the full experience.
 
+### Note for Windows
+
+In some Windows applications that draw text with GDI, the **OpenType (`.otf`)** version of M PLUS 1 Code LIG shows
+all characters, half-width and full-width, with the same width. If you see overlapping or widely spaced characters,
+install and use the **TrueType (`.ttf`)** version instead. The TrueType fonts show the correct widths in these
+applications.
+
+This affects only fonts that contain both half-width and full-width characters (M PLUS 1 Code, M PLUS 1 Code LIG).
+M PLUS Code Latin and M PLUS Code LIG Latin are not affected. See [#69](https://github.com/coz-m/MPLUS_FONTS/issues/69).
+
 ### Using with Visual Studio Code
 
 1. Install the font on your system.
