@@ -74,7 +74,8 @@ The fonts are built from [`sources/MPLUSF/MPLUS-F.glyphs`](../../sources/MPLUSF/
 $ make build_MPLUSF
 ```
 
-See [BUILDING.md](../../BUILDING.md) for the setup of the build environment.
+See [sources/MPLUSF/README.md](../../sources/MPLUSF/README.md) for the source, the build scripts and
+how the F1/F2 switching works. See [BUILDING.md](../../BUILDING.md) for the setup of the build environment.
 
 ## License
 
