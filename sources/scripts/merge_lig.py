@@ -18,8 +18,11 @@ sys.path.insert(0, str(Path(__file__).parent))
 import lig_tools as lt
 
 FAMILY_JP = "M PLUS 1 Code LIG"            # family name of the Japanese version
-FAMILY_LATIN = "M PLUS Code LIG Latin"     # family name of the Latin-only version
+FAMILY_LATIN = "M PLUS CodeLIG Latin"     # family name of the Latin-only version
 DEFAULT_STYLE = "Regular"                  # default of the weight axis of the variable fonts
+# default of the width axis of the Latin variable font: "narrow" (width 50 = wdth 100, what Google Fonts expects
+# and what MPLUSCodeLatin does) or "widest" (width 60 = wdth 125)
+LATIN_DEFAULT_WIDTH = "narrow"
 
 SRC = Path("sources")
 LIG = SRC / "MPLUScodeLIG"
@@ -78,13 +81,15 @@ except ValueError as e:
     sys.exit("Cannot convert the feature variations in features.fea: %s" % e)
 # the variable fonts take features.fea from ONE master, so every master must carry the same one
 _clean = {k: lt.split_feature_variations((v / "features.fea").read_text(encoding="utf-8"))[0] for k, v in src_ufo.items()}
-_ref = _clean[(DEFAULT_STYLE, widest)]
+_default_w = narrow if LATIN_DEFAULT_WIDTH == "narrow" else widest
+_ref = _clean[(DEFAULT_STYLE, _default_w)]
 for k, t in sorted(_clean.items()):
     if t != _ref:
-        print("  WARNING: features.fea of %s %s differs from the default master (Regular %s)" % (k[0], k[1], widest))
+        print("  WARNING: features.fea of %s %s differs from the default master (Regular %s)" % (k[0], k[1], _default_w))
 for r in FV_RULES:
     print("- feature variation -> designspace rule %s: %s, %d substitutions" % (r["name"], r["conditions"], len(r["subs"])))
-jp_doc, lat_doc, info = lt.make_designspaces(MASTERS_DS, FAMILY_JP, FAMILY_LATIN, jp_ufo, latin_ufo, DEFAULT_STYLE, rules=FV_RULES)
+jp_doc, lat_doc, info = lt.make_designspaces(MASTERS_DS, FAMILY_JP, FAMILY_LATIN, jp_ufo, latin_ufo, DEFAULT_STYLE, rules=FV_RULES,
+                                          latin_default_width=LATIN_DEFAULT_WIDTH)
 
 
 def strip_feature_variations(font):
@@ -205,7 +210,7 @@ if "MPLUSCodeLIGLatin" in targets:
             if fixed:
                 print("    quadratic -> cubic:", ", ".join(fixed))
             strip_feature_variations(cur)
-            is_default = (style == DEFAULT_STYLE and w == widest)
+            is_default = (style == DEFAULT_STYLE and w == _default_w)
             set_names(cur, FAMILY_LATIN, DEFAULT_STYLE if is_default else None)
             if is_default:
                 cur.info.styleMapStyleName = "regular"

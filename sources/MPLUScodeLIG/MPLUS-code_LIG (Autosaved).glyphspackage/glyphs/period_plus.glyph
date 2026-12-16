@@ -1,0 +1,145 @@
+{
+category = LIG;
+color = 4;
+glyphname = period_plus;
+lastChange = "2026-11-16 12:30:16 +0000";
+layers = (
+{
+.lastUpdate = 819106038.675;
+layerId = "E27A6A66-A1F8-4E1B-8224-7C0FE77551F2";
+metricLeft = "=period_parenleft-50";
+metricRight = "=plus+70";
+shapes = (
+{
+pos = (-30,200);
+ref = period;
+},
+{
+pos = (430,0);
+ref = plus;
+},
+);
+width = 1000;
+},
+{
+.lastUpdate = 819106038.675;
+layerId = "D65C9A1E-0FCA-4B2D-8EDF-9F36CA9182A1";
+metricLeft = "=period_parenleft-50";
+metricRight = "=plus+70";
+shapes = (
+{
+pos = (-30,230);
+ref = period;
+},
+{
+pos = (430,0);
+ref = plus;
+},
+);
+width = 1000;
+},
+{
+.lastUpdate = 819106038.675;
+layerId = "FC9CFCDA-9E80-4E73-BA51-8504D15957FA";
+metricLeft = "=period_parenleft-50";
+metricRight = "=plus+70";
+shapes = (
+{
+pos = (-30,180);
+ref = period;
+},
+{
+pos = (430,0);
+ref = plus;
+},
+);
+width = 1000;
+},
+{
+.lastUpdate = 819106038.675;
+layerId = "D0C1F23C-2F9F-4D30-8C4D-098ED54EEF3D";
+metricLeft = "=period_parenleft-70";
+metricRight = "=plus+100";
+shapes = (
+{
+pos = (-30,230);
+ref = period;
+},
+{
+pos = (500,0);
+ref = plus;
+},
+);
+width = 1200;
+},
+{
+.lastUpdate = 819106038.675;
+layerId = "72F02222-BF87-41FD-9A7E-0ABB550ED2DB";
+metricLeft = "=period_parenleft-70";
+metricRight = "=plus+100";
+shapes = (
+{
+pos = (-40,200);
+ref = period;
+},
+{
+pos = (500,0);
+ref = plus;
+},
+);
+width = 1200;
+},
+{
+associatedMasterId = "0F1A0AC1-B8D5-4257-ADED-894CB2B827EF";
+layerId = "F3A8BA29-4B49-4A3A-9031-3527F4B36BE6";
+metricRight = "=plus+90";
+name = "Nov 12, 26 at 21:04";
+shapes = (
+{
+pos = (-90,180);
+ref = period;
+},
+{
+closed = 1;
+nodes = (
+(860,0,l),
+(860,228,l),
+(1110,228,l),
+(1110,352,l),
+(860,352,l),
+(860,580,l),
+(720,580,l),
+(720,352,l),
+(470,352,l),
+(470,228,l),
+(720,228,l),
+(720,0,l),
+);
+},
+);
+width = 1200;
+},
+{
+.lastUpdate = 819106038.675;
+layerId = "0F1A0AC1-B8D5-4257-ADED-894CB2B827EF";
+metricLeft = "=period_parenleft-70";
+metricRight = "=plus+100";
+name = "Bold 60";
+shapes = (
+{
+pos = (-50,180);
+ref = period;
+},
+{
+pos = (500,0);
+ref = plus;
+},
+);
+width = 1200;
+},
+);
+metricLeft = "=period_parenleft-50";
+metricRight = "=plus+30";
+metricWidth = "=space*2";
+subCategory = Ligature;
+}

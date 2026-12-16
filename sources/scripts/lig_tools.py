@@ -276,13 +276,15 @@ def add_rules(doc, rules):
         doc.addRule(rd)
 
 
-def make_designspaces(masters_ds_path, jp_family, latin_family, jp_ufo, latin_ufo, default_style="Regular", rules=()):
+def make_designspaces(masters_ds_path, jp_family, latin_family, jp_ufo, latin_ufo, default_style="Regular", rules=(),
+                      latin_default_width="narrow"):
     """
     Build the two designspaces from the one glyphsLib wrote for the LIG source.
     jp_ufo(style)            -> UFO file name of a MPLUS1CodeLIG master
     latin_ufo(style, width)  -> UFO file name of a MPLUSCodeLIGLatin master
     Returns (jp_doc, latin_doc, info) where info lists the masters: [(style, width, source file name)].
-    The weight axis default is moved to `default_style` (Regular). Japanese: narrow only. Latin: width axis default = the widest (60).
+    The weight axis default is moved to `default_style` (Regular). Japanese: narrow only.
+    Latin: width axis default = `latin_default_width` ("narrow" = 50 -> wdth 100, the Google Fonts rule; "widest" = 60).
     """
     jp = DesignSpaceDocument.fromfile(str(masters_ds_path))
     lat = DesignSpaceDocument.fromfile(str(masters_ds_path))
@@ -295,7 +297,10 @@ def make_designspaces(masters_ds_path, jp_family, latin_family, jp_ufo, latin_uf
     if not masters:
         raise ValueError("designspace has no masters")
     narrow = min(w for _, w, _ in masters)
-    widest = max(w for _, w, _ in masters)      # the Latin version defaults to the widest width
+    widest = max(w for _, w, _ in masters)
+    if latin_default_width not in ("narrow", "widest"):
+        raise ValueError("latin_default_width must be 'narrow' or 'widest'")
+    lat_default_w = narrow if latin_default_width == "narrow" else widest
     # remember the ORIGINAL file names now (the descriptors are renamed below)
     info = [(style, w, Path(s.filename or "").name) for style, w, s in masters]
 
@@ -350,13 +355,13 @@ def make_designspaces(masters_ds_path, jp_family, latin_family, jp_ufo, latin_uf
         s.name = "%s %s %s" % (latin_family, style, wtxt)
         s.familyName, s.styleName = latin_family, "%s %s" % (style, wtxt)
         lat_masters.append(s)
-        if style == default_style and w == widest:
+        if style == default_style and w == lat_default_w:
             lat_default = s
             s.styleName = style                  # the variable font is named after the default master
     _set_copy_flags(lat_masters, lat_default)
     lat.sources = lat_masters
     _weight_axis(lat).default = float(_weight_axis(lat).map_backward(default_w))
-    _width_axis(lat).default = float(_width_axis(lat).map_backward(widest))
+    _width_axis(lat).default = float(_width_axis(lat).map_backward(lat_default_w))
     for i in lat.instances:
         style, wtxt = _strip_width(i.styleName or ""), str(int(round(float(i.location[dax.name]))))
         fam = "%s %s" % (latin_family, wtxt)

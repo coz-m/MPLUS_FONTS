@@ -1,0 +1,144 @@
+{
+category = LIG;
+color = 4;
+glyphname = period_percent;
+lastChange = "2026-11-16 12:30:16 +0000";
+layers = (
+{
+.lastUpdate = 819106019.919;
+layerId = "E27A6A66-A1F8-4E1B-8224-7C0FE77551F2";
+metricRight = "=percent+120";
+shapes = (
+{
+pos = (-30,200);
+ref = period;
+},
+{
+pos = (380,0);
+ref = percent;
+},
+);
+width = 1000;
+},
+{
+.lastUpdate = 819106019.92;
+layerId = "D65C9A1E-0FCA-4B2D-8EDF-9F36CA9182A1";
+metricRight = "=percent+120";
+shapes = (
+{
+pos = (-30,230);
+ref = period;
+},
+{
+pos = (380,0);
+ref = percent;
+},
+);
+width = 1000;
+},
+{
+.lastUpdate = 819106019.92;
+layerId = "FC9CFCDA-9E80-4E73-BA51-8504D15957FA";
+metricRight = "=percent+120";
+shapes = (
+{
+pos = (-30,180);
+ref = period;
+},
+{
+pos = (380,0);
+ref = percent;
+},
+);
+width = 1000;
+},
+{
+.lastUpdate = 819106019.921;
+layerId = "D0C1F23C-2F9F-4D30-8C4D-098ED54EEF3D";
+metricRight = "=percent+150";
+shapes = (
+{
+pos = (-30,230);
+ref = period;
+},
+{
+pos = (450,0);
+ref = percent;
+},
+);
+width = 1200;
+},
+{
+.lastUpdate = 819106019.922;
+layerId = "72F02222-BF87-41FD-9A7E-0ABB550ED2DB";
+metricRight = "=percent+150";
+shapes = (
+{
+pos = (-40,200);
+ref = period;
+},
+{
+pos = (450,0);
+ref = percent;
+},
+);
+width = 1200;
+},
+{
+.lastUpdate = 819106019.922;
+layerId = "0F1A0AC1-B8D5-4257-ADED-894CB2B827EF";
+metricRight = "=percent+150";
+shapes = (
+{
+pos = (-50,180);
+ref = period;
+},
+{
+pos = (450,0);
+ref = percent;
+},
+);
+width = 1200;
+},
+{
+.lastUpdate = 819106038.677;
+associatedMasterId = "0F1A0AC1-B8D5-4257-ADED-894CB2B827EF";
+layerId = "CEA7125A-7800-4D2E-BBA2-FC76D1491A9C";
+metricRight = "=percent+130";
+name = "Nov 12, 26 at 21:22";
+shapes = (
+{
+pos = (-90,180);
+ref = period;
+},
+{
+pos = (470,0);
+ref = percent;
+},
+);
+width = 1200;
+},
+{
+.lastUpdate = 819106038.677;
+associatedMasterId = "0F1A0AC1-B8D5-4257-ADED-894CB2B827EF";
+layerId = "C6D0E942-BB78-40B7-8FEE-BA048239C9A1";
+metricRight = "=percent+130";
+name = "Nov 12, 26 at 21:38";
+shapes = (
+{
+pos = (20,180);
+ref = period;
+},
+{
+pos = (520,0);
+ref = percent;
+},
+);
+width = 1200;
+},
+);
+metricLeft = "=period_plus";
+metricRight = "=percent+90";
+metricWidth = "=space*2";
+subCategory = Ligature;
+}

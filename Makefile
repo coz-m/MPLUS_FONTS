@@ -74,6 +74,7 @@ compile_MPLUS1Code: venv
 
 compile_MPLUSCodeLatin: venv
 	. venv/bin/activate; gftools builder sources/MPLUSCodeLatin/config.yaml;
+	. venv/bin/activate; python3 sources/scripts/fix_stat_wdth.py fonts/MPLUSCodeLatin;
 
 compile_MPLUS1CodeLIG: venv
 	. venv/bin/activate; gftools builder sources/MPLUS1CodeLIG/config.yaml;
@@ -82,6 +83,7 @@ compile_MPLUS1CodeLIG: venv
 compile_MPLUSCodeLIGLatin: venv
 	. venv/bin/activate; gftools builder sources/MPLUSCodeLIGLatin/config.yaml;
 	. venv/bin/activate; python3 sources/scripts/fix_xavgcharwidth.py fonts/MPLUSCodeLIGLatin;
+	. venv/bin/activate; python3 sources/scripts/fix_stat_wdth.py fonts/MPLUSCodeLIGLatin;
 
 compile: compile_MPLUS1 compile_MPLUS2 compile_MPLUS3 compile_MPLUSU compile_MPLUS1Code compile_MPLUSCodeLatin compile_MPLUS1CodeLIG compile_MPLUSCodeLIGLatin
 
