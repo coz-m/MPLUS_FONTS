@@ -58,15 +58,19 @@ prep: prep_MPLUS1 prep_MPLUS2 prep_MPLUS3 prep_MPLUSU prep_MPLUSKanji prep_MPLUS
 
 compile_MPLUS1: venv
 	. venv/bin/activate; gftools builder sources/MPLUS1/config.yaml;
+	. venv/bin/activate; python3 sources/scripts/add_chws.py fonts/MPLUS1;
 
 compile_MPLUS2: venv
 	. venv/bin/activate; gftools builder sources/MPLUS2/config.yaml;
+	. venv/bin/activate; python3 sources/scripts/add_chws.py fonts/MPLUS2;
 
 compile_MPLUS3: venv
 	. venv/bin/activate; gftools builder sources/MPLUS3/config.yaml;
+	. venv/bin/activate; python3 sources/scripts/add_chws.py fonts/MPLUS3;
 
 compile_MPLUSU: venv
 	. venv/bin/activate; gftools builder sources/MPLUSU/config.yaml;
+	. venv/bin/activate; python3 sources/scripts/add_chws.py fonts/MPLUSU;
 
 compile_MPLUS1Code: venv
 	. venv/bin/activate; gftools builder sources/MPLUS1Code/config.yaml;
