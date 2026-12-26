@@ -9,7 +9,7 @@ For each font: 1) 'add-chws' (package chws-tool) writes a copy with the features
 3) the result replaces the original file.  Fonts that already went through this are left alone.
 The .woff2 files in the sibling 'webfonts' folder are made again from the patched .ttf.
 With --woff2-only nothing else is done: only the .woff2 are rebuilt from the .ttf that are already patched.
-Options after '--' go to adjust_chws.py, e.g.:  add_chws.py fonts/MPLUSU -- --gap-regular 120 --gap-black 160
+Options after "--" go to adjust_chws.py, e.g.:  add_chws.py fonts/MPLUSU -- --gap 120 --margin-halt 80
 """
 import os, shutil, subprocess, sys, tempfile
 
