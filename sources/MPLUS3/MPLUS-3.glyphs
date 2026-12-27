@@ -86228,6 +86228,117 @@ note = uni3003;
 unicode = 12291;
 },
 {
+category = Punctuation;
+color = 10;
+glyphname = exclamdouble;
+kernLeft = I;
+kernRight = I;
+lastChange = "2026-12-27 06:31:35 +0000";
+layers = (
+{
+layerId = "D65C9A1E-0FCA-4B2D-8EDF-9F36CA9182A1";
+shapes = (
+{
+pos = (189,0);
+ref = exclam;
+},
+{
+pos = (545,0);
+ref = exclam;
+}
+);
+width = 1000;
+},
+{
+layerId = "9527F797-22C1-480E-A1FE-2CDBEBE1FD4C";
+shapes = (
+{
+alignment = -1;
+pos = (154,0);
+ref = exclam;
+},
+{
+pos = (526,0);
+ref = exclam;
+}
+);
+width = 1000;
+},
+{
+layerId = "9E6B41AB-2970-4C41-8B35-4DBE0D296A43";
+shapes = (
+{
+alignment = -1;
+pos = (110,0);
+ref = exclam;
+},
+{
+pos = (496,0);
+ref = exclam;
+}
+);
+width = 1000;
+}
+);
+metricWidth = "=1000";
+production = exclamdbl;
+unicode = 8252;
+},
+{
+category = Punctuation;
+color = 10;
+glyphname = exclamquestion;
+kernLeft = I;
+kernRight = I;
+lastChange = "2026-12-27 06:32:15 +0000";
+layers = (
+{
+layerId = "D65C9A1E-0FCA-4B2D-8EDF-9F36CA9182A1";
+shapes = (
+{
+pos = (104,0);
+ref = exclam;
+},
+{
+pos = (405,0);
+ref = question;
+}
+);
+width = 1000;
+},
+{
+layerId = "9527F797-22C1-480E-A1FE-2CDBEBE1FD4C";
+shapes = (
+{
+pos = (76,0);
+ref = exclam;
+},
+{
+pos = (386,0);
+ref = question;
+}
+);
+width = 1000;
+},
+{
+layerId = "9E6B41AB-2970-4C41-8B35-4DBE0D296A43";
+shapes = (
+{
+pos = (51,0);
+ref = exclam;
+},
+{
+pos = (368,0);
+ref = question;
+}
+);
+width = 1000;
+}
+);
+metricWidth = "=1000";
+production = exclam.002;
+},
+{
 glyphname = numbersign;
 kernLeft = numbersign;
 kernRight = numbersign;
@@ -86566,6 +86677,114 @@ width = 1000;
 );
 note = uni303D;
 unicode = 12349;
+},
+{
+category = Punctuation;
+color = 10;
+glyphname = questiondbl;
+kernLeft = question;
+kernRight = question;
+lastChange = "2026-12-27 06:32:52 +0000";
+layers = (
+{
+layerId = "D65C9A1E-0FCA-4B2D-8EDF-9F36CA9182A1";
+shapes = (
+{
+pos = (11,0);
+ref = question;
+},
+{
+pos = (398,0);
+ref = question;
+}
+);
+width = 1000;
+},
+{
+layerId = "9527F797-22C1-480E-A1FE-2CDBEBE1FD4C";
+shapes = (
+{
+pos = (-11,0);
+ref = question;
+},
+{
+pos = (389,0);
+ref = question;
+}
+);
+width = 1000;
+},
+{
+layerId = "9E6B41AB-2970-4C41-8B35-4DBE0D296A43";
+shapes = (
+{
+pos = (-29,0);
+ref = question;
+},
+{
+pos = (381,0);
+ref = question;
+}
+);
+width = 1000;
+}
+);
+metricWidth = "=1000";
+production = question.001;
+},
+{
+category = Punctuation;
+color = 10;
+glyphname = questionexclam;
+kernLeft = question;
+kernRight = question;
+lastChange = "2026-12-27 06:34:08 +0000";
+layers = (
+{
+layerId = "D65C9A1E-0FCA-4B2D-8EDF-9F36CA9182A1";
+shapes = (
+{
+pos = (65,0);
+ref = question;
+},
+{
+pos = (609,0);
+ref = exclam;
+}
+);
+width = 1000;
+},
+{
+layerId = "9527F797-22C1-480E-A1FE-2CDBEBE1FD4C";
+shapes = (
+{
+pos = (38,0);
+ref = question;
+},
+{
+pos = (598,0);
+ref = exclam;
+}
+);
+width = 1000;
+},
+{
+layerId = "9E6B41AB-2970-4C41-8B35-4DBE0D296A43";
+shapes = (
+{
+pos = (3,0);
+ref = question;
+},
+{
+pos = (576,0);
+ref = exclam;
+}
+);
+width = 1000;
+}
+);
+metricWidth = "=1000";
+production = question.001;
 },
 {
 glyphname = slash;
