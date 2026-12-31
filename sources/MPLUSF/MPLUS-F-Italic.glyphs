@@ -18,7 +18,8 @@ pqrstuvwxyz{|}~ /a.f1
 
 
 
-"
+",
+";̨/periodcenteredcomb"
 );
 axes = (
 {
@@ -852,7 +853,7 @@ GSSlanterCursivyDoShape = 1;
 GSSlanterCursivyDoThickness = 1;
 GSSlanterCursivyShapeFactor = 0.5;
 GSSlanterCursivyThicknessFactor = 1;
-GSSlanterGeometric = 8;
+GSSlanterGeometric = -8;
 GSSlanterRotate = 0;
 };
 },
@@ -71745,7 +71746,7 @@ color = 10;
 glyphname = semicolon;
 kernLeft = m;
 kernRight = u;
-lastChange = "2026-12-29 07:28:49 +0000";
+lastChange = "2026-12-31 11:48:14 +0000";
 layers = (
 {
 layerId = m01;
@@ -71852,6 +71853,28 @@ nodes = (
 width = 248;
 },
 {
+background = {
+shapes = (
+{
+closed = 1;
+nodes = (
+(275,380,l),
+(315,520,l),
+(175,520,l),
+(135,380,l)
+);
+},
+{
+closed = 1;
+nodes = (
+(-15,-170,l),
+(215,170,l),
+(75,170,l),
+(-101,-170,l)
+);
+}
+);
+};
 layerId = m005;
 metricLeft = "=period*.2";
 metricRight = "=colon";
@@ -71859,23 +71882,23 @@ shapes = (
 {
 closed = 1;
 nodes = (
-(335,380,l),
-(375,520,l),
-(235,520,l),
-(195,380,l)
+(258,380,l),
+(278,520,l),
+(138,520,l),
+(118,380,l)
 );
 },
 {
 closed = 1;
 nodes = (
 (45,-170,l),
-(275,170,l),
-(135,170,l),
+(228,170,l),
+(88,170,l),
 (-41,-170,l)
 );
 }
 );
-width = 432;
+width = 335;
 },
 {
 layerId = m006;
