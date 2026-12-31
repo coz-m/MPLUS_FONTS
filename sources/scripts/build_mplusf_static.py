@@ -7,8 +7,13 @@ For every weight (Thin .. Black) and both ends of the Morph axis (F1 = 0, F2 = 6
   <out>/webfonts/MPLUSF1Latin-Thin.woff2 .. (static) and MPLUSFLatin[MORF,wght].woff2 (variable)
 F1 and F2 are two families: "M PLUS F1 Latin" and "M PLUS F2 Latin".
 
+With --italic the same is done for the italic variable font; the files are called
+  MPLUSF1Latin-Italic.ttf (Regular Italic), MPLUSF1Latin-ThinItalic.ttf, MPLUSF1Latin-BoldItalic.ttf ...
+and the italic styles are named the way the RIBBI rule asks (Italic / Bold Italic in name IDs 1-2, all the others
+in name IDs 16-17).
+
 Usage:
-  python3 sources/scripts/build_mplusf_static.py [--src VF.ttf] [--out fonts/MPLUSF] [--only ttf,otf,woff2]
+  python3 sources/scripts/build_mplusf_static.py [--src VF.ttf] [--out fonts/MPLUSF] [--only ttf,otf,woff2] [--italic]
 The glyph substitutions that depend on the axes (bracket layers) are kept as a plain 'rvrn' feature.
 """
 import argparse, os, sys
@@ -26,11 +31,17 @@ WEIGHTS = [("Thin", 100), ("ExtraLight", 200), ("Light", 300), ("Regular", 400),
 MORPHS = [("F1", 0), ("F2", 60)]
 
 
-def set_names(font, family, style, weight):
+def set_names(font, family, style, weight, italic=False):
+    """style is the upright style name (Thin ... Black); with italic=True the font becomes <style> Italic."""
     ribbi = style in ("Regular", "Bold")
     name = font["name"]
-    ps = family.replace(" ", "") + "-" + style
-    full = "%s %s" % (family, style)
+    if italic:
+        sub = "Italic" if style == "Regular" else style + " Italic"          # name ID 2 / 17: "Italic", "Bold Italic", "Thin Italic" ...
+        ps = family.replace(" ", "") + "-" + ("Italic" if style == "Regular" else style + "Italic")
+    else:
+        sub = style
+        ps = family.replace(" ", "") + "-" + style
+    full = "%s %s" % (family, sub)
     version = name.getDebugName(5) or "Version 1.000"
     vendor = font["OS/2"].achVendID.strip() or "NONE"
     for rec in list(name.names):                      # drop axis names, variations prefix, old style names
@@ -39,19 +50,28 @@ def set_names(font, family, style, weight):
     def put(i, s):
         name.setName(s, i, 3, 1, 0x409)
     put(1, family if ribbi else "%s %s" % (family, style))
-    put(2, style if ribbi else "Regular")
+    if italic:
+        put(2, "Bold Italic" if style == "Bold" else "Italic")
+    else:
+        put(2, style if ribbi else "Regular")
     put(3, "%s;%s;%s" % (version.replace("Version ", ""), vendor, ps))
     put(4, full)
     put(6, ps)
     if not ribbi:
         put(16, family)
-        put(17, style)
+        put(17, sub)
     os2, head = font["OS/2"], font["head"]
     os2.usWeightClass = weight
     sel = os2.fsSelection & ~(1 | 32 | 64)
-    sel |= 32 if style == "Bold" else 64
+    if italic:
+        sel |= 1                                   # ITALIC
+        if style == "Bold":
+            sel |= 32                              # BOLD
+        # REGULAR (bit 6) stays off for italics
+    else:
+        sel |= 32 if style == "Bold" else 64
     os2.fsSelection = sel
-    head.macStyle = 1 if style == "Bold" else 0
+    head.macStyle = (1 if style == "Bold" else 0) | (2 if italic else 0)
     return ps, full
 
 
@@ -73,7 +93,7 @@ def prune_unused_glyphs(font):
     return before - len(font.getGlyphOrder())
 
 
-def make_static(vf_path, family, style, weight, morf, prune=True):
+def make_static(vf_path, family, style, weight, morf, prune=True, italic=False):
     vf = TTFont(vf_path)
     font = instancer.instantiateVariableFont(vf, {"wght": weight, "MORF": morf}, inplace=False)
     for t in ("STAT", "fvar", "avar", "gvar", "HVAR", "MVAR", "cvar"):
@@ -82,7 +102,7 @@ def make_static(vf_path, family, style, weight, morf, prune=True):
     if prune:
         n = prune_unused_glyphs(font)
         print("  %s %s: removed %d unreachable glyphs" % (family, style, n))
-    ps, full = set_names(font, family, style, weight)
+    ps, full = set_names(font, family, style, weight, italic)
     font["OS/2"].recalcAvgCharWidth(font)
     return font, ps, full
 
@@ -115,11 +135,15 @@ def to_cff(font, ps, full, family):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--src", default="fonts/MPLUSF/variable/MPLUSFLatin[MORF,wght].ttf")
+    ap.add_argument("--src", default=None, help="default: fonts/MPLUSF/variable/MPLUSFLatin[MORF,wght].ttf "
+                    "(MPLUSFLatin-Italic[MORF,wght].ttf with --italic)")
+    ap.add_argument("--italic", action="store_true", help="build the italic styles from the italic variable font")
     ap.add_argument("--out", default="fonts/MPLUSF")
     ap.add_argument("--only", default="ttf,otf,woff2")
     ap.add_argument("--keep-unused", action="store_true", help="do not remove unreachable glyphs")
     args = ap.parse_args()
+    if args.src is None:
+        args.src = "fonts/MPLUSF/variable/MPLUSFLatin%s[MORF,wght].ttf" % ("-Italic" if args.italic else "")
     kinds = set(args.only.split(","))
     if "woff2" in kinds:
         try:
@@ -133,13 +157,13 @@ def main():
     if "woff2" in kinds:
         vf = TTFont(args.src)
         vf.flavor = "woff2"
-        p = os.path.join(args.out, "webfonts", "MPLUSFLatin[MORF,wght].woff2")
+        p = os.path.join(args.out, "webfonts", "MPLUSFLatin%s[MORF,wght].woff2" % ("-Italic" if args.italic else ""))
         vf.save(p); print("wrote", p)
 
     for mname, morf in MORPHS:
         family = "M PLUS %s Latin" % mname
         for style, weight in WEIGHTS:
-            font, ps, full = make_static(args.src, family, style, weight, morf, prune=not args.keep_unused)
+            font, ps, full = make_static(args.src, family, style, weight, morf, prune=not args.keep_unused, italic=args.italic)
             if "ttf" in kinds or "woff2" in kinds:
                 if "ttf" in kinds:
                     p = os.path.join(args.out, "ttf", ps + ".ttf")

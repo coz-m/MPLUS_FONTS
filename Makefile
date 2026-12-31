@@ -184,5 +184,7 @@ build_MPLUSCodeLIGLatin: venv prep_MPLUScodeLIG merge_MPLUSCodeLIGLatin compile_
 
 # M PLUS F Latin: built with fontmake (sources/scripts/build_mplusf.py); output: fonts/MPLUSF/variable
 build_MPLUSF: venv
-	. venv/bin/activate; python3 sources/scripts/build_mplusf.py --rules-last --out fonts/MPLUSF/variable;
+	. venv/bin/activate; python3 sources/scripts/build_mplusf.py --rules-last --roman-ital --out fonts/MPLUSF/variable;
+	. venv/bin/activate; python3 sources/scripts/build_mplusf.py --italic --rules-last --out fonts/MPLUSF/variable;
 	. venv/bin/activate; python3 sources/scripts/build_mplusf_static.py;
+	. venv/bin/activate; python3 sources/scripts/build_mplusf_static.py --italic;
